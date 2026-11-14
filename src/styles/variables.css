@@ -1,0 +1,57 @@
+/* ManajFlat — variables.css
+   Version 1.0.0 — Saturday 14 November 2026
+   Per lean-app-theming-directive-v1.md
+   Never hardcode surface colors — always use these variables.
+   Fixed values are identical in both themes and live in :root below. */
+
+:root[data-theme="dark"] {
+  --window-bg:      #383838;
+  --window-fg:      #f0f0f0;
+  --view-bg:        #404040;
+  --widget-bg:      #2e2e2e;
+  --panel-bg:       rgba(46, 46, 46, 0.4);
+  --menu-bg:        rgba(46, 46, 46, 0.7);
+  --sidebar-bg:     rgba(64, 64, 64, 0.7);
+  --sidebar-fg:     #eeeeee;
+  --headerbar-bg:   #383838;
+  --popover-bg:     #3e3e3e;
+  --button-bg:      #525252;
+  --button-hover:   #5c5c5c;
+  --text-primary:   #f0f0f0;
+  --text-secondary: #939393;
+  --text-muted:     #c6c6c6;
+  --text-disabled:  #939393;
+  --border:         #1f1f1f;
+  --border-deep:    #121212;
+}
+
+:root[data-theme="light"] {
+  --window-bg:      #f5f5f5;
+  --window-fg:      #1a1a1a;
+  --view-bg:        #ffffff;
+  --widget-bg:      #ebebeb;
+  --panel-bg:       rgba(240, 240, 240, 0.85);
+  --menu-bg:        rgba(248, 248, 248, 0.92);
+  --sidebar-bg:     rgba(232, 232, 232, 0.85);
+  --sidebar-fg:     #1a1a1a;
+  --headerbar-bg:   #f0f0f0;
+  --popover-bg:     #ffffff;
+  --button-bg:      #f0f0f0;
+  --button-hover:   #f4f4f4;
+  --text-primary:   #1a1a1a;
+  --text-secondary: #888888;
+  --text-muted:     #444444;
+  --text-disabled:  #888888;
+  --border:         #d0d0d0;
+  --border-deep:    #c0c0c0;
+}
+
+/* Fixed — never conditional on theme */
+:root {
+  --accent:       #4b8bd4;
+  --accent-hover: rgba(75, 139, 212, 0.25);
+  --accent-fg:    #ffffff;
+  --error:        #e35d4f;
+  --warning:      #f27e3f;
+  --destructive:  #d71a23;
+}

@@ -1,0 +1,53 @@
+{
+  "productName": "ManajFlat",
+  "version": "1.0.0",
+  "identifier": "com.archerprojects.manajflat",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "ManajFlat",
+        "width": 1100,
+        "height": 720,
+        "minWidth": 800,
+        "minHeight": 560,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' ipc: http://ipc.localhost; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "deb",
+    "publisher": "archerprojects",
+    "copyright": "Copyright (c) 2026 archerprojects",
+    "shortDescription": "A complete Flatpak manager for browsing, installing, updating, and maintaining Flatpak applications.",
+    "longDescription": "ManajFlat provides a unified interface for managing Flatpak applications. Browse and install from Flathub, manage updates, clean unused runtimes, manage remotes, edit application permissions, and repair your Flatpak installation — all in one tool.\n\nDeveloped by archerprojects (archer.projects@proton.me)\nhttps://github.com/archerprojects/ManajFlat",
+    "linux": {
+      "deb": {
+        "depends": [
+          "libflatpak0",
+          "flatpak",
+          "libwebkit2gtk-4.1-0",
+          "libgtk-3-0",
+          "gpg",
+          "xdg-utils"
+        ],
+        "desktopTemplate": "manajflat.desktop"
+      }
+    },
+    "category": "Utility",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

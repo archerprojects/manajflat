@@ -1,0 +1,12 @@
+# ManajFlat — manajflat.desktop (deb desktopTemplate)
+# Version 1.0.0 — Saturday 14 November 2026
+[Desktop Entry]
+Type=Application
+Name={{name}}
+Comment={{comment}}
+Exec={{exec}} %f
+Icon={{icon}}
+Terminal=false
+Categories=X-LEAN-System;Settings;System;
+MimeType=application/vnd.flatpak;
+StartupNotify=false

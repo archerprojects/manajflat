@@ -1,0 +1,6 @@
+# ManajFlat — Cargo.toml (workspace)
+# Version 1.0.0 — Saturday 14 November 2026
+
+[workspace]
+members = ["src-tauri"]
+resolver = "2"

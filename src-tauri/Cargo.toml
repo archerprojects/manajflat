@@ -1,0 +1,27 @@
+# ManajFlat — src-tauri/Cargo.toml
+# Version 1.0.0 — Saturday 14 November 2026
+
+[package]
+name = "manajflat"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+name = "manajflat_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+tauri          = { version = "2.0", features = [] }
+serde          = { version = "1.0", features = ["derive"] }
+serde_json     = "1.0"
+libflatpak     = "0.7.0"
+reqwest        = { version = "0.12", features = ["json"] }
+tokio          = { version = "1", features = ["full"] }
+thiserror      = "1.0"
+dirs-next           = "2.0"
+tauri-plugin-dialog = "2.0"
+tauri-plugin-single-instance = "2"
+libc           = "0.2"
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
