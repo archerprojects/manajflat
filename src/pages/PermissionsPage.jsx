@@ -1,5 +1,5 @@
 // ManajFlat — pages/PermissionsPage.jsx
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Per-app and global Flatpak permission editor.
 // Reads app metadata merged with user overrides. Writes to ~/.local/share/flatpak/overrides/.
 // App defaults shown in muted style. User grants shown active. User revokes shown struck.
@@ -718,7 +718,8 @@ export default function PermissionsPage() {
     setLoading(true);
     setError(null);
     try {
-      const list = await invoke('list_installed');
+      // System-wide apps only — per-user apps are not covered by this page yet.
+      const list = (await invoke('list_installed')).filter(a => a.installation === 'system');
       list.sort((a, b) => a.name.localeCompare(b.name));
       setApps(list);
     } catch (e) {

@@ -1,5 +1,5 @@
 // ManajFlat — vite.config.js
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';

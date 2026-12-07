@@ -1,5 +1,5 @@
 /* ManajFlat — global.css
-   Version 1.0.0 — Saturday 14 November 2026
+   Version 1.0.3 — Tuesday 8 December 2026
    Base layout and resets. All colors via CSS variables only. */
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -506,6 +506,7 @@ body {
 .remote-url  { font-size: 12px; color: var(--text-secondary); font-family: monospace;
                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .remote-count { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.remote-warning { font-size: 11px; color: var(--warning); margin-top: 2px; font-weight: 600; }
 
 .remote-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
@@ -1180,3 +1181,19 @@ body {
 .runtime-eol-text { margin: 0; font-family: monospace; font-size: 12px; white-space: pre-wrap; color: var(--text-primary); }
 .runtime-eol-line { font-size: 13px; line-height: 1.5; color: var(--text-primary); }
 .runtime-eol-line .runtime-actions { margin-top: 6px; }
+
+/* Per-user installation badge on Installed, Updates and Unused Runtimes rows (V1.0.1) */
+.user-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--text-muted);
+  border-radius: 3px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* Updates page note on related packages (V1.0.2) */
+.update-note { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }

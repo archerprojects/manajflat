@@ -1,5 +1,5 @@
 // ManajFlat — commands/browse.rs
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Flathub API v2 calls via reqwest in Rust backend — no CSP issues.
 // Category browsing uses GET /collection/category/{slug}.
 // Text search uses POST /search — no category filters in POST body.

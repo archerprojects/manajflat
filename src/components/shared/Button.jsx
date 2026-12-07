@@ -1,5 +1,5 @@
 // ManajFlat — Button.jsx
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // variant: 'primary' | 'secondary' | 'destructive'
 
 export default function Button({ children, onClick, variant = 'secondary', disabled = false }) {

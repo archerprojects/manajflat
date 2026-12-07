@@ -1,6 +1,7 @@
 // ManajFlat — pages/InstalledPage.jsx
-// Version 1.0.0 — Saturday 14 November 2026
-// Installed apps list with detail panel, single and batch uninstall.
+// Version 1.0.3 — Tuesday 8 December 2026
+// Installed apps list (system-wide and per-user) with detail panel, single and batch uninstall.
+// An app's key is installation:id — the same ID can be installed in both.
 // Checkbox selection is independent of row click — detail and selection are separate actions.
 // After "Application Only" uninstall, checks for remaining user data and offers cleanup.
 
@@ -30,6 +31,14 @@ function extractError(e) {
   return String(e);
 }
 
+// Confirm-text tail: per-user uninstalls need no password; system ones still do.
+function userNote(apps) {
+  const users = apps.filter(a => a.installation === 'user').length;
+  if (users === 0) return '';
+  if (users === apps.length) return '\n\nPer-user install — no password needed.';
+  return '\n\nPer-user apps are removed without a password; system-wide apps ask for one.';
+}
+
 // Success-message tail for user data: removed, or kept for apps still installed
 // elsewhere (e.g. a per-user copy shares ~/.var/app/<id>).
 function dataNote(removeData, kept) {
@@ -38,6 +47,15 @@ function dataNote(removeData, kept) {
     return ` User data kept for ${kept.join(', ')} — still installed for this user or system-wide.`;
   }
   return ' User data removed.';
+}
+
+// Unique per copy: the same app ID can be installed system-wide and per-user.
+function appKey(app) {
+  return `${app.installation}:${app.id}`;
+}
+
+function installationLabel(app) {
+  return app.installation === 'user' ? 'This user' : 'System-wide';
 }
 
 export default function InstalledPage() {
@@ -76,16 +94,16 @@ export default function InstalledPage() {
     a.id.toLowerCase().includes(search.toLowerCase())
   );
 
-  const toggleCheck = (e, appId) => {
+  const toggleCheck = (e, key) => {
     e.stopPropagation();
     setChecked(prev => {
       const next = new Set(prev);
-      next.has(appId) ? next.delete(appId) : next.add(appId);
+      next.has(key) ? next.delete(key) : next.add(key);
       return next;
     });
   };
 
-  const checkedApps = apps.filter(a => checked.has(a.id));
+  const checkedApps = apps.filter(a => checked.has(appKey(a)));
   const checkedSize = checkedApps.reduce((sum, a) => sum + (a.install_size || 0), 0);
 
   const handleUninstall = (removeData) => {
@@ -109,9 +127,11 @@ export default function InstalledPage() {
 
     try {
       if (c.type === 'single') {
-        const kept = await invoke('uninstall_app', { appId: c.app.id, removeData: c.removeData });
+        const kept = await invoke('uninstall_app', {
+          appId: c.app.id, removeData: c.removeData, installation: c.app.installation,
+        });
         setSuccessMsg(`${c.app.name || c.app.id} uninstalled.${dataNote(c.removeData, kept)}`);
-        if (selected?.id === c.app.id) setSelected(null);
+        if (selected && appKey(selected) === appKey(c.app)) setSelected(null);
 
         // After "Application Only" uninstall, check if user data remains
         if (!c.removeData) {
@@ -126,12 +146,16 @@ export default function InstalledPage() {
         }
 
       } else {
-        const ids = checkedApps.map(a => a.id);
-        const kept = await invoke('uninstall_batch', { appIds: ids, removeData: c.removeData });
+        const systemIds = checkedApps.filter(a => a.installation !== 'user').map(a => a.id);
+        const userIds   = checkedApps.filter(a => a.installation === 'user').map(a => a.id);
+        const count = checkedApps.length;
+        const kept = await invoke('uninstall_batch', {
+          systemIds, userIds, removeData: c.removeData,
+        });
         setSuccessMsg(
-          `${ids.length} app${ids.length > 1 ? 's' : ''} uninstalled.${dataNote(c.removeData, kept)}`
+          `${count} app${count > 1 ? 's' : ''} uninstalled.${dataNote(c.removeData, kept)}`
         );
-        if (selected && checked.has(selected.id)) setSelected(null);
+        if (selected && checked.has(appKey(selected))) setSelected(null);
         setChecked(new Set());
         // Batch always prompts for data removal upfront — no orphan check needed here
       }
@@ -244,20 +268,23 @@ export default function InstalledPage() {
           )}
           {filtered.map(app => (
             <div
-              key={app.id}
-              className={`app-row ${selected?.id === app.id ? 'active' : ''} ${checked.has(app.id) ? 'app-row-checked' : ''}`}
+              key={appKey(app)}
+              className={`app-row ${selected && appKey(selected) === appKey(app) ? 'active' : ''} ${checked.has(appKey(app)) ? 'app-row-checked' : ''}`}
               onClick={() => setSelected(app)}
             >
-              <div className="app-row-checkbox" onClick={e => toggleCheck(e, app.id)}>
+              <div className="app-row-checkbox" onClick={e => toggleCheck(e, appKey(app))}>
                 <input
                   type="checkbox"
-                  checked={checked.has(app.id)}
+                  checked={checked.has(appKey(app))}
                   onChange={() => {}}
                   tabIndex={-1}
                 />
               </div>
               <div className="app-row-body">
-                <div className="app-row-name">{app.name || app.id}</div>
+                <div className="app-row-name">
+                  {app.name || app.id}
+                  {app.installation === 'user' && <span className="user-badge">User</span>}
+                </div>
                 <div className="app-row-meta">
                   <span className="app-row-version">{app.version || '—'}</span>
                   <span className="app-row-size">{formatSize(app.install_size)}</span>
@@ -285,6 +312,9 @@ export default function InstalledPage() {
 
                 <div className="detail-label">Arch</div>
                 <div className="detail-value">{selected.arch || '—'}</div>
+
+                <div className="detail-label">Installation</div>
+                <div className="detail-value">{installationLabel(selected)}</div>
 
                 <div className="detail-label">Origin</div>
                 <div className="detail-value">{selected.origin || '—'}</div>
@@ -333,8 +363,8 @@ export default function InstalledPage() {
         <ConfirmDialog
           title={`Uninstall ${confirm.app.name || confirm.app.id}?`}
           message={confirm.removeData
-            ? `Remove ${confirm.app.name || confirm.app.id} and all user data?\n\nApp size: ${formatSize(confirm.app.install_size)}\n\nThis cannot be undone.`
-            : `Remove ${confirm.app.name || confirm.app.id}?\n\nApp size: ${formatSize(confirm.app.install_size)}\n\nUser data in ~/.var/app will be kept.`}
+            ? `Remove ${confirm.app.name || confirm.app.id} (${installationLabel(confirm.app)}) and all user data?\n\nApp size: ${formatSize(confirm.app.install_size)}\n\nThis cannot be undone.${userNote([confirm.app])}`
+            : `Remove ${confirm.app.name || confirm.app.id} (${installationLabel(confirm.app)})?\n\nApp size: ${formatSize(confirm.app.install_size)}\n\nUser data in ~/.var/app will be kept.${userNote([confirm.app])}`}
           onConfirm={confirmUninstall}
           onCancel={() => setConfirm(null)}
           destructive
@@ -348,9 +378,10 @@ export default function InstalledPage() {
             (confirm.removeData
               ? `Remove the following apps and all user data?\n\n`
               : `Remove the following apps?\n\n`) +
-            checkedApps.map(a => `• ${a.name || a.id}`).join('\n') +
+            checkedApps.map(a => `• ${a.name || a.id} (${installationLabel(a)})`).join('\n') +
             `\n\nTotal size: ${formatSize(checkedSize)}` +
-            (confirm.removeData ? '\n\nThis cannot be undone.' : '\n\nUser data in ~/.var/app will be kept.')
+            (confirm.removeData ? '\n\nThis cannot be undone.' : '\n\nUser data in ~/.var/app will be kept.') +
+            userNote(checkedApps)
           }
           onConfirm={confirmUninstall}
           onCancel={() => setConfirm(null)}

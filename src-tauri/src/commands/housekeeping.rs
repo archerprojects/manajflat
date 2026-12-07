@@ -1,7 +1,9 @@
 // ManajFlat — commands/housekeeping.rs
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Read operations use libflatpak directly — no elevation needed.
-// Write operations (remove runtimes) use pkexec subprocess — polkit dialog per operation.
+// Unused runtimes: both installations. System removal uses pkexec (polkit dialog);
+// per-user removal runs flatpak --user directly. flatpak 1.14's unused check on the
+// system installation already counts runtimes used by per-user apps as used.
 // Orphaned data removal operates on ~/.var/app — no elevation needed, user's home dir.
 // ~/.var/app holds data for apps from BOTH the system-wide and the per-user
 // installation, so a folder is an orphan only when its ID is installed in neither.
@@ -23,6 +25,8 @@ pub struct RuntimeInfo {
     pub arch: String,
     pub branch: String,
     pub size: u64,
+    /// "system" or "user" — the installation this runtime belongs to.
+    pub installation: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -47,46 +51,61 @@ pub struct OrphanedDataEntry {
     pub path: String,
 }
 
-/// Returns installed runtimes not required by any installed app.
-/// Read-only — no elevation required.
+/// Unused runtimes in one installation ("system" or "user").
+fn unused_runtimes_in(scope: &str) -> Result<Vec<RuntimeInfo>> {
+    let cancel = libflatpak::gio::Cancellable::NONE;
+    let installation = if scope == "user" {
+        Installation::new_user(cancel)
+    } else {
+        Installation::new_system(cancel)
+    }
+    .map_err(|e| AppError::Flatpak(e.to_string()))?;
+
+    let refs = installation
+        .list_unused_refs(None, cancel)
+        .map_err(|e| AppError::Flatpak(e.to_string()))?;
+
+    Ok(refs
+        .iter()
+        .filter(|r| r.kind() == RefKind::Runtime)
+        .map(|r| RuntimeInfo {
+            id: r.name().map(|s| s.to_string()).unwrap_or_default(),
+            name: format!(
+                "{}/{}",
+                r.name().map(|s| s.to_string()).unwrap_or_default(),
+                r.branch().map(|s| s.to_string()).unwrap_or_default()
+            ),
+            arch: r.arch().map(|s| s.to_string()).unwrap_or_default(),
+            branch: r.branch().map(|s| s.to_string()).unwrap_or_default(),
+            size: r.installed_size(),
+            installation: scope.to_string(),
+        })
+        .collect())
+}
+
+/// Returns installed runtimes not required by any installed app, from the
+/// system-wide and per-user installations. Read-only — no elevation required.
+/// Fails closed if either installation cannot be read.
 #[command]
 pub async fn list_unused_runtimes() -> Result<Vec<RuntimeInfo>> {
     tauri::async_runtime::spawn_blocking(|| {
-        let installation = Installation::new_system(libflatpak::gio::Cancellable::NONE)
-            .map_err(|e| AppError::Flatpak(e.to_string()))?;
-
-        let refs = installation
-            .list_unused_refs(None, libflatpak::gio::Cancellable::NONE)
-            .map_err(|e| AppError::Flatpak(e.to_string()))?;
-
-        let runtimes = refs
-            .iter()
-            .filter(|r| r.kind() == RefKind::Runtime)
-            .map(|r| RuntimeInfo {
-                id: r.name().map(|s| s.to_string()).unwrap_or_default(),
-                name: format!(
-                    "{}/{}",
-                    r.name().map(|s| s.to_string()).unwrap_or_default(),
-                    r.branch().map(|s| s.to_string()).unwrap_or_default()
-                ),
-                arch: r.arch().map(|s| s.to_string()).unwrap_or_default(),
-                branch: r.branch().map(|s| s.to_string()).unwrap_or_default(),
-                size: r.installed_size(),
-            })
-            .collect();
-
+        let mut runtimes = unused_runtimes_in("system")?;
+        runtimes.extend(unused_runtimes_in("user")?);
         Ok(runtimes)
     })
     .await
     .map_err(|e| AppError::Unknown(e.to_string()))?
 }
 
-/// Removes unused runtimes via pkexec — triggers polkit auth dialog.
+/// Removes unused runtimes in each installation that has any: per-user first
+/// (flatpak --user, no prompt), then system (pkexec — polkit auth dialog).
 #[command]
 pub async fn remove_unused_runtimes() -> Result<CleanupResult> {
     let runtimes = list_unused_runtimes().await?;
     let count = runtimes.len();
     let space: u64 = runtimes.iter().map(|r| r.size).sum();
+    let has = |scope: &str| runtimes.iter().any(|r| r.installation == scope);
+    let (has_user, has_system) = (has("user"), has("system"));
 
     if count == 0 {
         return Ok(CleanupResult {
@@ -96,15 +115,24 @@ pub async fn remove_unused_runtimes() -> Result<CleanupResult> {
     }
 
     tauri::async_runtime::spawn_blocking(move || {
-        let output = Command::new("pkexec")
-            .args(["flatpak", "uninstall", "--system", "--unused", "-y"])
-            .output()
-            .map_err(|e| AppError::Io(e.to_string()))?;
-
-        if !output.status.success() {
-            return Err(AppError::Flatpak(
-                String::from_utf8_lossy(&output.stderr).to_string(),
-            ));
+        let mut runs: Vec<Command> = Vec::new();
+        if has_user {
+            let mut c = Command::new("flatpak");
+            c.args(["uninstall", "--user", "--unused", "-y"]);
+            runs.push(c);
+        }
+        if has_system {
+            let mut c = Command::new("pkexec");
+            c.args(["flatpak", "uninstall", "--system", "--unused", "-y"]);
+            runs.push(c);
+        }
+        for mut cmd in runs {
+            let output = cmd.output().map_err(|e| AppError::Io(e.to_string()))?;
+            if !output.status.success() {
+                return Err(AppError::Flatpak(
+                    String::from_utf8_lossy(&output.stderr).to_string(),
+                ));
+            }
         }
 
         Ok(CleanupResult {

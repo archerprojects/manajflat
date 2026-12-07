@@ -1,5 +1,5 @@
 // ManajFlat — commands/repair.rs
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Flatpak installation repair via pkexec.
 // Installation::repair() from libflatpak silently dry-runs without root.
 // pkexec flatpak repair captures real output and requires polkit auth.

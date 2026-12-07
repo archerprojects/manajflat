@@ -1,5 +1,5 @@
 // ManajFlat — commands/theme.rs
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Detects active GTK theme via gsettings.
 // Returns "dark" or "light". Frontend applies data-theme attribute.
 // Per lean-app-theming-directive-v1.md — Tauri 2 / React stack.

@@ -1,5 +1,5 @@
 // ManajFlat — pages/InstallFilePage.jsx
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Install a local .flatpak bundle. Once a file is chosen (picker, Open With or
 // double-click), the bundle's required runtime is read and shown before anything
 // is installed. A missing runtime can be installed from Flathub only — the backend

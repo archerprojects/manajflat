@@ -1,5 +1,5 @@
 // ManajFlat — useTheme.js
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Reads data-theme attribute set by App.jsx. Reacts to runtime changes.
 
 import { useState, useEffect } from 'react';

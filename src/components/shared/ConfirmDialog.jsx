@@ -1,5 +1,5 @@
 // ManajFlat — ConfirmDialog.jsx
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Required before all destructive actions — uninstall, remove runtimes, etc.
 
 export default function ConfirmDialog({ title, message, onConfirm, onCancel, destructive = false }) {

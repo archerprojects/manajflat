@@ -1,5 +1,5 @@
 // ManajFlat — commands/permissions.rs
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Reads app metadata via libflatpak InstalledRef::load_metadata().
 // Reads/writes user override files at ~/.local/share/flatpak/overrides/<app_id>.
 // No elevation needed — user override files are in user home directory.

@@ -1,5 +1,5 @@
 // ManajFlat — validate.rs
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Input checks for values that arrive from the frontend and reach the
 // filesystem, a pkexec argument list, or a Flathub URL path.
 
@@ -44,9 +44,27 @@ pub fn token(value: &str) -> Result<()> {
     }
 }
 
+/// Installation scope from the frontend: "system" or "user" only.
+/// String action rather than a bool (see notes: Tauri bool params are unreliable).
+pub fn installation(value: &str) -> Result<()> {
+    match value {
+        "system" | "user" => Ok(()),
+        _ => Err(AppError::Flatpak(format!("Invalid installation: {value}"))),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn installation_accepts_only_system_or_user() {
+        assert!(installation("system").is_ok());
+        assert!(installation("user").is_ok());
+        for v in ["", "System", "both", "--user", "system "] {
+            assert!(installation(v).is_err(), "{v:?}");
+        }
+    }
 
     #[test]
     fn accepts_real_ids() {

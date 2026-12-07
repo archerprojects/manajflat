@@ -1,5 +1,5 @@
 // ManajFlat — pages/BrowsePage.jsx
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Local .flatpak bundles are handled on the Install from File page.
 // All Flathub API calls go through Rust backend via invoke — no CSP issues.
 // Icons loaded from API-provided URLs (full path) — no hardcoded base URL.

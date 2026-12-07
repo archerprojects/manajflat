@@ -1,7 +1,8 @@
 // ManajFlat — pages/UpdatesPage.jsx
-// Version 1.0.0 — Saturday 14 November 2026
-// Lists available updates via flatpak remote-ls --updates.
-// Update operations use pkexec — polkit dialog per operation.
+// Version 1.0.3 — Tuesday 8 December 2026
+// Lists available updates via flatpak remote-ls --updates, system-wide and per-user.
+// An update's key is installation:ref — the same ID can appear in both, or in two branches.
+// System updates use pkexec (polkit dialog); per-user updates need no password.
 
 import { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
@@ -26,6 +27,14 @@ function extractError(e) {
   return String(e);
 }
 
+function updateKey(u) {
+  return `${u.installation}:${u.full_ref}`;
+}
+
+function installationLabel(u) {
+  return u.installation === 'user' ? 'This user' : 'System-wide';
+}
+
 export default function UpdatesPage() {
   const [updates, setUpdates]       = useState([]);
   const [loading, setLoading]       = useState(false);
@@ -42,7 +51,7 @@ export default function UpdatesPage() {
     try {
       const list = await invoke('list_updates');
       setUpdates(list);
-      if (selected && !list.find(u => u.app_id === selected.app_id)) {
+      if (selected && !list.find(u => updateKey(u) === updateKey(selected))) {
         setSelected(null);
       }
     } catch (e) {
@@ -59,7 +68,7 @@ export default function UpdatesPage() {
     setUpdating(true);
     setError(null);
     try {
-      await invoke('update_app', { appId: selected.app_id });
+      await invoke('update_app', { appId: selected.app_id, installation: selected.installation });
       setSuccessMsg(`${selected.name || selected.app_id} updated successfully.`);
       setSelected(null);
       await loadUpdates();
@@ -75,7 +84,12 @@ export default function UpdatesPage() {
     setUpdating(true);
     setError(null);
     try {
-      await invoke('update_all');
+      // One run per installation with updates: per-user first (no prompt), then system.
+      for (const installation of ['user', 'system']) {
+        if (updates.some(u => u.installation === installation)) {
+          await invoke('update_all', { installation });
+        }
+      }
       setSuccessMsg('All updates installed successfully.');
       setSelected(null);
       await loadUpdates();
@@ -107,6 +121,10 @@ export default function UpdatesPage() {
         </div>
       </div>
 
+      <div className="update-note">
+        Update All also installs any new related packages flatpak needs, such as GPU driver packages.
+      </div>
+
       {error      && <div className="error-banner">{error}</div>}
       {successMsg && <div className="success-banner">{successMsg}</div>}
 
@@ -120,11 +138,14 @@ export default function UpdatesPage() {
           )}
           {updates.map(u => (
             <div
-              key={u.app_id}
-              className={`app-row ${selected?.app_id === u.app_id ? 'active' : ''}`}
+              key={updateKey(u)}
+              className={`app-row ${selected && updateKey(selected) === updateKey(u) ? 'active' : ''}`}
               onClick={() => setSelected(u)}
             >
-              <div className="app-row-name">{u.name || u.app_id}</div>
+              <div className="app-row-name">
+                {u.name || u.app_id}
+                {u.installation === 'user' && <span className="user-badge">User</span>}
+              </div>
               <div className="app-row-meta">
                 <span className="app-row-version">{u.app_id}</span>
                 {u.available_version && (
@@ -153,6 +174,9 @@ export default function UpdatesPage() {
                 <span className="detail-label">Available</span>
                 <span className="detail-value">{selected.available_version || '—'}</span>
 
+                <span className="detail-label">Installation</span>
+                <span className="detail-value">{installationLabel(selected)}</span>
+
                 <span className="detail-label">Branch</span>
                 <span className="detail-value">{selected.branch}</span>
 
@@ -180,7 +204,7 @@ export default function UpdatesPage() {
       {confirming === 'single' && selected && (
         <ConfirmDialog
           title="Update app?"
-          message={`Update ${selected.name || selected.app_id}${selected.available_version ? ` to ${selected.available_version}` : ''}?`}
+          message={`Update ${selected.name || selected.app_id} (${installationLabel(selected)})${selected.available_version ? ` to ${selected.available_version}` : ''}?${selected.installation === 'user' ? '\n\nPer-user install — no password needed.' : ''}`}
           onConfirm={handleUpdateSingle}
           onCancel={() => setConfirming(null)}
         />
@@ -189,7 +213,7 @@ export default function UpdatesPage() {
       {confirming === 'all' && (
         <ConfirmDialog
           title="Update all apps?"
-          message={`Update all ${updates.length} app${updates.length > 1 ? 's' : ''} with available updates?`}
+          message={`Update all ${updates.length} item${updates.length > 1 ? 's' : ''} with available updates?\n\nUpdate All also installs any new related packages flatpak needs, such as GPU driver packages.${updates.some(u => u.installation === 'system') ? '\n\nSystem-wide updates ask for a password; per-user updates do not.' : '\n\nPer-user updates only — no password needed.'}`}
           onConfirm={handleUpdateAll}
           onCancel={() => setConfirming(null)}
         />

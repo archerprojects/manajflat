@@ -1,5 +1,5 @@
 // ManajFlat — AppCard.jsx
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Reusable card for installed list and browse grid.
 
 export default function AppCard({ app, onClick }) {

@@ -1,5 +1,5 @@
 // ManajFlat — App.jsx
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Root component. Handles theme detection, top-level navigation, and
 // .flatpak bundle paths arriving via Open With / double-click:
 //   - cold start: pulled from backend via take_pending_bundle

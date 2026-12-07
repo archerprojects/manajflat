@@ -1,5 +1,5 @@
 // ManajFlat — error.rs
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Unified error type. All commands return Result<T, AppError>.
 // AppError implements Serialize so Tauri can pass it to the frontend.
 

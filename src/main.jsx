@@ -1,5 +1,5 @@
 // ManajFlat — main.jsx
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';

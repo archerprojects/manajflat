@@ -1,5 +1,5 @@
 // ManajFlat — lib.rs
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Application entry point. Registers all Tauri commands.
 // Handles .flatpak bundle paths passed via argv (Open With / double-click):
 //   - cold start: path stashed in managed state, frontend pulls it via take_pending_bundle

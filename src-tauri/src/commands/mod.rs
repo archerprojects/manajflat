@@ -1,5 +1,5 @@
 // ManajFlat — commands/mod.rs
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 
 pub mod browse;
 pub mod bundle;

@@ -1,5 +1,6 @@
 // ManajFlat — pages/HousekeepingPage.jsx
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
+// Unused runtimes from the system-wide and per-user installations (User badge).
 // Unused runtime cleanup, disk usage breakdown, orphaned data scanner, and repair.
 // Orphaned data tab uses deliberate checkbox selection — no silent mass delete.
 
@@ -229,8 +230,11 @@ export default function HousekeepingPage() {
           )}
           <div className="hk-list">
             {runtimes.map(r => (
-              <div key={r.id} className="hk-row">
-                <div className="hk-row-name">{r.id}</div>
+              <div key={`${r.installation}:${r.id}/${r.arch}/${r.branch}`} className="hk-row">
+                <div className="hk-row-name">
+                  {r.id}
+                  {r.installation === 'user' && <span className="user-badge">User</span>}
+                </div>
                 <div className="hk-row-meta">
                   <span>{r.branch || '—'}</span>
                   <span className="hk-size">{formatSize(r.size)}</span>
@@ -408,7 +412,7 @@ export default function HousekeepingPage() {
       {confirmClean && (
         <ConfirmDialog
           title="Remove unused runtimes?"
-          message={`Remove ${runtimes.length} unused runtime${runtimes.length > 1 ? 's' : ''} and free ${formatSize(runtimeTotal)}?\n\nApps that depend on these runtimes will stop working.`}
+          message={`Remove ${runtimes.length} unused runtime${runtimes.length > 1 ? 's' : ''} and free ${formatSize(runtimeTotal)}?\n\nApps that depend on these runtimes will stop working.${runtimes.some(r => r.installation === 'system') ? '\n\nSystem-wide runtimes ask for a password; per-user runtimes do not.' : '\n\nPer-user runtimes only — no password needed.'}`}
           onConfirm={handleClean}
           onCancel={() => setConfirmClean(false)}
           destructive

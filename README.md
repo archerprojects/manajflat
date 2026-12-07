@@ -1,6 +1,6 @@
 # ManajFlat
 
-**Version 1.0.0 — Saturday 14 November 2026 — initial release.**
+**Version 1.0.3 — Tuesday 8 December 2026.**
 
 A unified Flatpak manager for Linux. A single tool for the entire Flatpak
 experience — discovery, installation, updates, housekeeping, remotes, and
@@ -46,18 +46,26 @@ runtime is end-of-life, the page shows flatpak's own end-of-life warning, the
 current versions of that runtime, and whether the app has a Flathub build on a
 current runtime.
 
-**Installed** — Full installed app list with detail view. Single and batch uninstall
+**Installed** — Full installed app list from both the system-wide and the per-user
+installation, with per-user apps badged. Detail view shows which installation each
+app belongs to. Single and batch uninstall
 with deliberate checkbox selection, optional user-data removal, and a follow-up
 prompt to clear leftover data after an application-only uninstall.
 
-**Updates** — Live update check querying remotes directly. Per-app and update-all
-with download size preview.
+**Updates** — Live update check querying remotes directly, for both the system-wide
+and the per-user installation. Per-app and update-all with download size preview.
+Update all also installs any new related packages flatpak needs, such as GPU driver
+packages for a new driver.
 
-**Housekeeping** — Unused runtime cleanup, per-app disk usage breakdown, orphaned
+**Housekeeping** — Unused runtime cleanup for both installations, per-app disk usage breakdown, orphaned
 user-data scanner with selective removal, and Flatpak installation repair with full
 output capture.
 
-**Remotes** — List, add, remove, enable, and disable Flatpak remotes.
+**Remotes** — List, add, remove, enable, and disable Flatpak remotes. Each remote
+shows how many installed apps and runtimes came from it. Disabling a remote that
+installed apps or runtimes came from asks first, because `flatpak update` then skips
+them all without saying why. A disabled remote that installed items came from
+carries a standing warning.
 
 **Permissions** — Full per-application permission editor and a global override editor.
 Shared resources, sockets, devices, features, filesystem access, persistent storage,
@@ -71,12 +79,15 @@ merged with user overrides; writes only user override files.
 - **Tauri 2 / React.** Rust backend; React frontend.
 - **Local operations** use libflatpak 0.7.0 directly — no elevation for reads.
 - **Flathub** is queried through the Flathub API v2 (reqwest, in the backend).
-- **System-wide installation scope** for installs, updates and removals. User data
-  checks look at both the system and the per-user installation, so data belonging
-  to an app still installed for the user is never treated as orphaned.
-- **Every write operation runs through `pkexec`** — one polkit dialog per
-  operation, no policy file. Values from the interface are checked before use and
-  passed after `--`, so they can never be read as options.
+- **Both installations.** Installed, Updates and Unused Runtimes cover the
+  system-wide and the per-user installation. Installs from Flathub and from file,
+  Disk Usage, Permissions and Remotes work on the system-wide installation. User
+  data checks look at both installations, so data belonging to an app still
+  installed in either is never treated as orphaned.
+- **System-wide write operations run through `pkexec`** — one polkit dialog per
+  operation, no policy file. Per-user updates and removals run as the user, with no
+  password prompt. Values from the interface are checked before use and passed
+  after `--`, so they can never be read as options.
 
 ### Runtimes from a trusted source only
 

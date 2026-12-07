@@ -1,5 +1,5 @@
 // ManajFlat — commands/bundle.rs
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Runtime check for .flatpak bundles before install.
 // End-of-life advice: flatpak's own end-of-life warning, shown before a
 // first install, plus newer runtime branches and any Flathub build of the app.

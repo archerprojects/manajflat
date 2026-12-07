@@ -1,6 +1,8 @@
 // ManajFlat — pages/RemotesPage.jsx
-// Version 1.0.0 — Saturday 14 November 2026
+// Version 1.0.3 — Tuesday 8 December 2026
 // Flatpak remote management — list, add, remove, enable/disable.
+// Disabling a remote that installed apps/runtimes came from asks first: flatpak
+// update then skips them all without saying why.
 
 import { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
@@ -22,6 +24,27 @@ function extractError(e) {
     return JSON.stringify(e);
   }
   return String(e);
+}
+
+function plural(n, word) {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
+}
+
+// "5 apps · 24 runtimes" — only the non-zero parts.
+function refCounts(r) {
+  const parts = [];
+  if (r.app_count > 0)     parts.push(plural(r.app_count, 'app'));
+  if (r.runtime_count > 0) parts.push(plural(r.runtime_count, 'runtime'));
+  return parts.join(' · ');
+}
+
+function refTotal(r) {
+  return (r.app_count || 0) + (r.runtime_count || 0);
+}
+
+// "5 apps and 24 runtimes" for sentences.
+function refCountsText(r) {
+  return refCounts(r).replace(' · ', ' and ');
 }
 
 export default function RemotesPage() {
@@ -53,7 +76,24 @@ export default function RemotesPage() {
 
   useEffect(() => { load(); }, []);
 
-  const handleToggle = async (remote) => {
+  const handleToggle = (remote) => {
+    setSuccessMsg(null);
+    setError(null);
+    // Disabling a remote that installed items came from: warn first.
+    if (remote.enabled && refTotal(remote) > 0) {
+      setConfirm({ type: 'disable', remote });
+      return;
+    }
+    doToggle(remote);
+  };
+
+  const confirmDisable = () => {
+    const { remote } = confirm;
+    setConfirm(null);
+    doToggle(remote);
+  };
+
+  const doToggle = async (remote) => {
     setWorkingName(remote.name);
     setWorking(true);
     setSuccessMsg(null);
@@ -145,9 +185,14 @@ export default function RemotesPage() {
                 {working && workingName === r.name && <Spinner />}
               </div>
               <div className="remote-url">{r.url}</div>
-              {r.app_count > 0 && (
+              {refTotal(r) > 0 && (
                 <div className="remote-count">
-                  {r.app_count} app{r.app_count > 1 ? 's' : ''} installed from this remote
+                  {refCounts(r)} installed from this remote
+                </div>
+              )}
+              {!r.enabled && refTotal(r) > 0 && (
+                <div className="remote-warning">
+                  Disabled — {refCountsText(r)} from this remote get no updates.
                 </div>
               )}
             </div>
@@ -221,12 +266,22 @@ export default function RemotesPage() {
         )}
       </div>
 
+      {confirm?.type === 'disable' && (
+        <ConfirmDialog
+          title={`Disable remote "${confirm.remote.name}"?`}
+          message={`${refCountsText(confirm.remote)} on this system were installed from ${confirm.remote.name}.\n\nWhile it is disabled, flatpak update skips them all without saying so: no app, runtime or driver (e.g. NVIDIA GL) updates.`}
+          onConfirm={confirmDisable}
+          onCancel={() => setConfirm(null)}
+          destructive
+        />
+      )}
+
       {confirm?.type === 'remove' && (
         <ConfirmDialog
           title={`Remove remote "${confirm.remote.name}"?`}
           message={
-            confirm.remote.app_count > 0
-              ? `${confirm.remote.app_count} installed app${confirm.remote.app_count > 1 ? 's' : ''} came from this remote and will remain installed after removal.\n\nThe remote will be removed from your Flatpak configuration.`
+            refTotal(confirm.remote) > 0
+              ? `${refCountsText(confirm.remote)} on this system came from this remote and will remain installed after removal, but will get no updates.\n\nThe remote will be removed from your Flatpak configuration.`
               : `Remove "${confirm.remote.name}" from your Flatpak configuration?`
           }
           onConfirm={confirmRemove}
